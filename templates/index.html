@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AlzheimerAI - Accueil</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-brain"></i>
+                AlzheimerAI
+            </div>
+            <ul class="nav-links">
+                <li><a href="{{ url_for('index') }}">Accueil</a></li>
+                <li><a href="{{ url_for('login') }}">Connexion</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-content">
+            <h1>Bienvenue sur AlzheimerAI</h1>
+            <p>Plateforme intelligente pour l'analyse des IRM cérébrales et le suivi des patients</p>
+            <div class="hero-buttons">
+                <div class="register-options">
+                    <a href="{{ url_for('register_patient') }}" class="btn btn-outline">S'inscrire Patient</a>
+                    <a href="{{ url_for('register_doctor') }}" class="btn btn-outline">S'inscrire Docteur</a>
+                </div>
+                <a href="{{ url_for('login') }}" class="btn">Se connecter</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="features">
+            <h2>Pourquoi choisir AlzheimerAI?</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <i class="fas fa-robot"></i>
+                    <h3>IA Avancée</h3>
+                    <p>Notre algorithme d'intelligence artificielle analyse les IRM avec une précision exceptionnelle.</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-chart-line"></i>
+                    <h3>Suivi Personnalisé</h3>
+                    <p>Suivez l'évolution de votre santé avec des rapports détaillés et personnalisés.</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-shield-alt"></i>
+                    <h3>Confidentialité</h3>
+                    <p>Vos données médicales sont sécurisées et protégées conformément aux normes en vigueur.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>AlzheimerAI</h3>
+                <p>Plateforme innovante pour l'analyse des IRM cérébrales et le suivi des patients atteints de troubles cognitifs.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Inscription</h3>
+                <ul>
+                    <li><a href="{{ url_for('register_patient') }}">Patient</a></li>
+                    <li><a href="{{ url_for('register_doctor') }}">Docteur</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Contact</h3>
+                <p><i class="fas fa-envelope"></i> contact@alzheimerai.com</p>
+                <p><i class="fas fa-phone"></i> +212 6 23 45 67 89</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 AlzheimerAI. Tous droits réservés.</p>
+        </div>
+    </footer>
+</body>
+</html>

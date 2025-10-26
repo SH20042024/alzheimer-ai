@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Détail Analyse - AlzheimerAI</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-brain"></i>
+                AlzheimerAI Pro
+            </div>
+            <ul class="nav-links">
+                <li><a href="{{ url_for('doctor_dashboard') }}">Tableau de Bord</a></li>
+                <li><a href="{{ url_for('doctor_patients') }}">Mes Patients</a></li>
+                <li><a href="{{ url_for('urgent_cases') }}">Cas Urgents</a></li>
+                <li><a href="{{ url_for('doctor_analysis_detail', analysis_id=analysis.id) }}" class="active">Détail Analyse</a></li>
+                <li><a href="{{ url_for('logout') }}">Déconnexion</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="analysis-header">
+            <div>
+                <h1><i class="fas fa-chart-line"></i> Détail de l'Analyse</h1>
+                <p>Analyse ID: #{{ analysis.id }} - {{ analysis.analysis_date.strftime('%d/%m/%Y à %H:%M') }}</p>
+            </div>
+            <div class="header-actions">
+                <a href="{{ url_for('doctor_patient_detail', patient_id=patient.id) }}" class="btn btn-outline">
+                    <i class="fas fa-user"></i> Voir le Patient
+                </a>
+            </div>
+        </div>
+
+        <div class="analysis-grid">
+            <!-- Informations patient -->
+            <div class="info-card">
+                <h3><i class="fas fa-user"></i> Informations Patient</h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label>Nom complet:</label>
+                        <span>{{ patient.first_name }} {{ patient.last_name }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Email:</label>
+                        <span>{{ patient.email }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Téléphone:</label>
+                        <span>{{ patient_profile.phone or 'Non renseigné' }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Date de naissance:</label>
+                        <span>{{ patient_profile.date_of_birth }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Résultats analyse -->
+            <div class="info-card">
+                <h3><i class="fas fa-chart-bar"></i> Résultats de l'Analyse</h3>
+                <div class="results-grid">
+                    <div class="result-item">
+                        <label>Niveau de risque:</label>
+                        <span class="risk-level {{ analysis.risk_level }}">
+                            {{ analysis.risk_level }}
+                        </span>
+                    </div>
+                    <div class="result-item">
+                        <label>Confiance IA:</label>
+                        <span class="confidence">{{ "%.1f"|format(analysis.risk_percentage) }}%</span>
+                    </div>
+                    <div class="result-item">
+                        <label>Type d'analyse:</label>
+                        <span>{{ analysis.analysis_type }}</span>
+                    </div>
+                    <div class="result-item">
+                        <label>Date d'analyse:</label>
+                        <span>{{ analysis.analysis_date.strftime('%d/%m/%Y à %H:%M') }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Image IRM -->
+            <div class="info-card full-width">
+                <h3><i class="fas fa-image"></i> Image IRM Analysée</h3>
+                <div class="image-container">
+                    {% if analysis.file_path %}
+                    <img src="{{ url_for('static', filename=analysis.file_path) }}" 
+                         alt="IRM cérébrale" class="mri-image">
+                    {% else %}
+                    <div class="no-image">
+                        <i class="fas fa-image"></i>
+                        <p>Aucune image disponible</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Notes médicales -->
+            <div class="info-card full-width">
+                <h3><i class="fas fa-stethoscope"></i> Validation Médicale</h3>
+                <form action="{{ url_for('validate_analysis', analysis_id=analysis.id) }}" method="POST">
+                    <div class="form-group">
+                        <label for="doctor_notes">Notes du médecin:</label>
+                        <textarea name="doctor_notes" id="doctor_notes" rows="4" placeholder="Observations, recommandations, notes de suivi..."></textarea>
+                    </div>
+                    
+                    <div class="validation-actions">
+                        <button type="submit" name="action" value="confirm" class="btn btn-success">
+                            <i class="fas fa-check"></i> Confirmer l'analyse
+                        </button>
+                        <button type="submit" name="action" value="correct" class="btn btn-warning">
+                            <i class="fas fa-pencil-alt"></i> Corriger l'analyse
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

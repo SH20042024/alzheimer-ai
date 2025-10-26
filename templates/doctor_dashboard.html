@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de Bord Médecin - AlzheimerAI</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-brain"></i>
+                AlzheimerAI Pro
+            </div>
+            <ul class="nav-links">
+                <li><a href="{{ url_for('doctor_dashboard') }}" class="active">Tableau de Bord</a></li>
+                <li><a href="{{ url_for('logout') }}">Déconnexion</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="dashboard-header">
+            <div class="doctor-welcome">
+                <h1><i class="fas fa-user-md"></i> Bonjour, Dr. {{ current_user.first_name }} {{ current_user.last_name }}</h1>
+                <p>Spécialisation : {{ current_user.doctor_profile.specialization }}</p>
+                <div class="doctor-stats">
+                    <span class="stat-item">
+                        <i class="fas fa-users"></i>
+                        <strong>{{ patient_count }}</strong> patients
+                    </span>
+                    <span class="stat-item">
+                        <i class="fas fa-chart-bar"></i>
+                        <strong>{{ analysis_count }}</strong> analyses
+                    </span>
+                    <span class="stat-item">
+                        <i class="fas fa-calendar"></i>
+                        <strong>{{ experience_years }}</strong> ans d'expérience
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- Actions rapides -->
+            <div class="card">
+                <h2><i class="fas fa-rocket"></i> Actions Rapides</h2>
+                <div class="quick-actions">
+                    <a href="#" class="quick-action">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Nouveau Patient</span>
+                    </a>
+                    <a href="#" class="quick-action">
+                        <i class="fas fa-search"></i>
+                        <span>Analyser IRM</span>
+                    </a>
+                    <a href="#" class="quick-action">
+                        <i class="fas fa-file-medical"></i>
+                        <span>Rapports</span>
+                    </a>
+                    <a href="#" class="quick-action">
+                        <i class="fas fa-cog"></i>
+                        <span>Paramètres</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Statistiques -->
+            <div class="card">
+                <h2><i class="fas fa-chart-pie"></i> Statistiques</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon success">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-info">
+                            <strong>{{ stats.normal }}</strong>
+                            <span>Analyses normales</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="stat-info">
+                            <strong>{{ stats.mild }}</strong>
+                            <span>Débutantes</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon danger">
+                            <i class="fas fa-times-circle"></i>
+                        </div>
+                        <div class="stat-info">
+                            <strong>{{ stats.moderate }}</strong>
+                            <span>Modérées</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <h1>Test Dashboard Docteur</h1>
+    <p>Si vous voyez ceci, le fichier charge correctement</p>
+    
+    <a href="{{ url_for('doctor_patient_detail', patient_id=1) }}">Test Patient</a>
+    <a href="{{ url_for('urgent_cases') }}">Test Urgences</a>
+
+        <!-- Message de bienvenue -->
+        <div class="card alert-card">
+            <h2><i class="fas fa-bell"></i> Bienvenue sur AlzheimerAI Pro</h2>
+            <div class="no-alerts">
+                <i class="fas fa-check-circle"></i>
+                <p>Votre compte médecin a été créé avec succès. Vous pouvez maintenant accéder à toutes les fonctionnalités professionnelles.</p>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>AlzheimerAI Pro</h3>
+                <p>Outils professionnels pour le diagnostic et le suivi.</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2023 AlzheimerAI. Usage professionnel uniquement.</p>
+        </div>
+    </footer>
+</body>
+</html>

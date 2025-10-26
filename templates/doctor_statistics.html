@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Statistiques - AlzheimerAI</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-brain"></i>
+                AlzheimerAI Pro
+            </div>
+            <ul class="nav-links">
+                <li><a href="{{ url_for('doctor_dashboard') }}">Tableau de Bord</a></li>
+                <li><a href="{{ url_for('doctor_patients') }}">Mes Patients</a></li>
+                <li><a href="{{ url_for('urgent_cases') }}">Cas Urgents</a></li>
+                <li><a href="{{ url_for('doctor_statistics') }}" class="active">Statistiques</a></li>
+                <li><a href="{{ url_for('logout') }}">Déconnexion</a></li>
+            </ul>
+        </div>
+    </nav>
+    <div>
+    <h3>{{ upcoming_appointments_count }}</h3>
+    <p>Consultations à venir</p>
+</div>
+
+    <div class="container">
+        <h1><i class="fas fa-chart-bar"></i> Statistiques Avancées</h1>
+
+        <div class="stats-overview">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>{{ total_patients }}</h3>
+                    <p>Patients Totaux</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>{{ total_analyses }}</h3>
+                    <p>Analyses Effectuées</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-calendar"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>{{ monthly_stats|length }}</h3>
+                    <p>Mois d'Activité</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <!-- Répartition des risques -->
+            <div class="stats-section">
+                <h3><i class="fas fa-chart-pie"></i> Répartition des Risques</h3>
+                <div class="risk-distribution">
+                    {% for risk, count in risk_stats.items() %}
+                    <div class="risk-item">
+                        <div class="risk-color {{ risk }}"></div>
+                        <span class="risk-label">{{ risk }}</span>
+                        <span class="risk-count">{{ count }} analyses</span>
+                        <span class="risk-percent">
+                            {{ "%.1f"|format((count / total_analyses * 100) if total_analyses > 0 else 0) }}%
+                        </span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Évolution mensuelle -->
+            <div class="stats-section">
+                <h3><i class="fas fa-chart-line"></i> Évolution Mensuelle</h3>
+                <div class="monthly-evolution">
+                    {% for month, count in monthly_stats %}
+                    <div class="month-item">
+                        <span class="month-label">{{ month }}</span>
+                        <div class="month-bar">
+                            <div class="bar-fill" style="width: {{ (count / max(monthly_stats|map('last')|list) * 100) if monthly_stats else 0 }}%"></div>
+                        </div>
+                        <span class="month-count">{{ count }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Tableau détaillé -->
+        <div class="stats-table">
+            <h3><i class="fas fa-table"></i> Détail par Niveau de Risque</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Niveau de Risque</th>
+                        <th>Nombre d'Analyses</th>
+                        <th>Pourcentage</th>
+                        <th>Tendance</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for risk, count in risk_stats.items() %}
+                    <tr>
+                        <td>
+                            <span class="risk-badge {{ risk }}">
+                                {{ risk }}
+                            </span>
+                        </td>
+                        <td>{{ count }}</td>
+                        <td>{{ "%.1f"|format((count / total_analyses * 100) if total_analyses > 0 else 0) }}%</td>
+                        <td>
+                            {% if count > (total_analyses / risk_stats|length) %}
+                            <i class="fas fa-arrow-up trend-up"></i>
+                            {% else %}
+                            <i class="fas fa-arrow-down trend-down"></i>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

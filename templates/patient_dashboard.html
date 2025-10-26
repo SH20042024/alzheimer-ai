@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de Bord - AlzheimerAI</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-brain"></i>
+                AlzheimerAI
+            </div>
+            <ul>
+                <ul class="nav-links">
+                <li><a href="{{ url_for('patient_dashboard') }}">Tableau de Bord</a></li>
+                <li><a href="{{ url_for('patient_appointments') }}">Mes Rendez-vous</a></li>
+                <li><a href="{{ url_for('logout') }}">Déconnexion</a></li>
+            </ul>
+   
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="dashboard-header">
+            <h1><i class="fas fa-user-circle"></i> Bienvenue, {{ current_user.first_name }}</h1>
+            <p>Votre espace personnel de suivi médical</p>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- Carte d'analyse d'IRM -->
+            <div class="card">
+                <h2><i class="fas fa-upload"></i> Nouvelle Analyse IRM</h2>
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label for="file">Sélectionner une image IRM :</label>
+                        <input type="file" name="file" id="file" required accept=".png,.jpg,.jpeg">
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Analyser l'IRM
+                    </button>
+                </form>
+            </div>
+
+            <!-- Résultats récents -->
+            <div class="card">
+                <h2><i class="fas fa-chart-line"></i> Dernier Résultat</h2>
+                {% if prediction %}
+                <div class="result-card {% if prediction.confidence > 0.7 %}success{% else %}warning{% endif %}">
+                    <h3>
+                        {% if prediction.label == 'NonDemented' %}
+                            <i class="fas fa-check-circle"></i> Résultat Normal
+                        {% else %}
+                            <i class="fas fa-exclamation-triangle"></i> Attention Requise
+                        {% endif %}
+                    </h3>
+                    <p><strong>Type :</strong> {{ prediction.label }}</p>
+                    <p><strong>Confiance :</strong> {{ (prediction.confidence*100)|round(2) }}%</p>
+                </div>
+                {% else %}
+                <div class="no-data">
+                    <i class="fas fa-info-circle"></i>
+                    <p>Aucune analyse récente. Téléchargez une IRM pour commencer.</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Historique des analyses -->
+            <div class="card analysis-history">
+                <h2><i class="fas fa-history"></i> Historique des Analyses</h2>
+                {% if analyses %}
+                    {% for a in analyses %}
+                    <div class="analysis-item">
+                        <div class="analysis-info">
+                            <span class="analysis-date">{{ a.analysis_date.strftime("%Y-%m-%d %H:%M") }}</span>
+                            <span class="analysis-type">{{ a.analysis_type }}</span>
+                        </div>
+                        <div class="analysis-risk {% if a.risk_percentage < 30 %}risk-low{% elif a.risk_percentage < 70 %}risk-medium{% else %}risk-high{% endif %}">
+                            {{ a.risk_level }} ({{ a.risk_percentage|round(2) }}%)
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="no-data">
+                        <i class="fas fa-history"></i>
+                        <p>Aucune analyse dans l'historique</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Informations patient -->
+            <div class="card">
+                <h2><i class="fas fa-user-md"></i> Mes Informations</h2>
+                <div class="patient-info">
+                    <p><strong>Nom :</strong> {{ current_user.first_name }} {{ current_user.last_name }}</p>
+                    <p><strong>Email :</strong> {{ current_user.email }}</p>
+                    <p><strong>Dernière connexion :</strong> {{ current_user.created_at.strftime("%Y-%m-%d") }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="logout-section">
+            <a href="{{ url_for('logout') }}" class="btn btn-outline">
+                <i class="fas fa-sign-out-alt"></i> Se déconnecter
+            </a>
+        </div>
+    </div>
+    <!-- Carte Consultations -->
+<div>
+    <h2>📅 Mes Consultations</h2>
+    <p>Planifiez une consultation avec votre médecin</p>
+    <div>
+        <a href="/patient/appointments">📋 Voir mes consultations</a>
+        <a href="/patient/appointments">➕ Nouvelle consultation</a>
+    </div>
+
+    <!-- Consultations à venir -->
+    <div>
+        <h3>Consultations à venir :</h3>
+        {% if upcoming_appointments %}
+            {% for appointment in upcoming_appointments %}
+            <div>
+                <strong>👨‍⚕️ Dr. {{ appointment.doctor.first_name }} {{ appointment.doctor.last_name }}</strong><br>
+                📅 {{ appointment.appointment_date.strftime('%d/%m/%Y') }} à {{ appointment.appointment_time.strftime('%H:%M') }}
+            </div>
+            {% endfor %}
+        {% else %}
+            <p>📭 Aucune consultation programmée</p>
+        {% endif %}
+    </div>
+</div>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>AlzheimerAI</h3>
+                <p>Votre partenaire de santé numérique.</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 AlzheimerAI. Tous droits réservés.</p>
+        </div>
+    </footer>
+    
+</body>
+</html>

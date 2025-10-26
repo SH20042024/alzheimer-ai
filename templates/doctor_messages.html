@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messagerie - AlzheimerAI</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-brain"></i>
+                AlzheimerAI Pro
+            </div>
+            <ul class="nav-links">
+                <li><a href="{{ url_for('doctor_dashboard') }}">Tableau de Bord</a></li>
+                <li><a href="{{ url_for('doctor_patients') }}">Mes Patients</a></li>
+                <li><a href="{{ url_for('urgent_cases') }}">Cas Urgents</a></li>
+                <li><a href="{{ url_for('doctor_messages') }}" class="active">Messagerie</a></li>
+                <li><a href="{{ url_for('logout') }}">Déconnexion</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1><i class="fas fa-comments"></i> Messagerie</h1>
+
+        <div class="messages-container">
+            <!-- Liste des conversations -->
+            <div class="conversations-list">
+                <h3>Conversations</h3>
+                <div class="search-box">
+                    <input type="text" placeholder="Rechercher un patient...">
+                    <i class="fas fa-search"></i>
+                </div>
+
+                <div class="conversation active">
+                    <div class="conversation-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="conversation-info">
+                        <h4>Marie Martin</h4>
+                        <p>Dernier message: Bonjour docteur, merci pour...</p>
+                        <span class="time">10:30</span>
+                    </div>
+                </div>
+
+                <div class="conversation">
+                    <div class="conversation-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="conversation-info">
+                        <h4>Jean Dupont</h4>
+                        <p>Quand sera disponible le prochain...</p>
+                        <span class="time">Hier</span>
+                    </div>
+                </div>
+
+                <div class="conversation">
+                    <div class="conversation-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="conversation-info">
+                        <h4>Ahmed Alaoui</h4>
+                        <p>Je voulais prendre rendez-vous pour...</p>
+                        <span class="time">15/12/2024</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Zone de chat -->
+            <div class="chat-area">
+                <div class="chat-header">
+                    <div class="patient-info">
+                        <h3>Marie Martin</h3>
+                        <p>Dernière analyse: NonDemented (85.5%)</p>
+                    </div>
+                    <button class="btn btn-primary">
+                        <i class="fas fa-phone"></i> Appeler
+                    </button>
+                </div>
+
+                <div class="chat-messages">
+                    <div class="message received">
+                        <div class="message-content">
+                            <p>Bonjour Docteur, je voulais vous remercier pour votre suivi.</p>
+                            <span class="time">10:28</span>
+                        </div>
+                    </div>
+
+                    <div class="message sent">
+                        <div class="message-content">
+                            <p>Je vous en prie Marie. Comment vous sentez-vous depuis la dernière analyse ?</p>
+                            <span class="time">10:30</span>
+                        </div>
+                    </div>
+
+                    <div class="message received">
+                        <div class="message-content">
+                            <p>Je me sens plutôt bien, mais j'ai remarqué quelques oublies récents.</p>
+                            <span class="time">10:32</span>
+                        </div>
+                    </div>
+
+                    <div class="message sent">
+                        <div class="message-content">
+                            <p>Ce sont peut-être des oublis bénins. Je vous propose un rendez-vous la semaine prochaine pour en discuter.</p>
+                            <span class="time">10:33</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chat-input">
+                    <textarea placeholder="Tapez votre message..." rows="3"></textarea>
+                    <button class="btn btn-primary">
+                        <i class="fas fa-paper-plane"></i> Envoyer
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

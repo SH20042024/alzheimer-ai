@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mes Consultations - AlzheimerAI</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-brain"></i>
+                AlzheimerAI
+            </div>
+            <ul class="nav-links">
+                <li><a href="{{ url_for('patient_dashboard') }}">Tableau de Bord</a></li>
+                <li><a href="{{ url_for('patient_appointments') }}" class="active">Mes Consultations</a></li>
+                <li><a href="{{ url_for('logout') }}">Déconnexion</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="appointments-header">
+            <h1><i class="fas fa-calendar-alt"></i> Mes Consultations</h1>
+            <button class="btn btn-primary" onclick="document.getElementById('newAppointmentModal').style.display='block'">
+                <i class="fas fa-plus"></i> Nouvelle Consultation
+            </button>
+        </div>
+
+        <!-- Rendez-vous à venir -->
+        <div class="appointments-section">
+            <h2><i class="fas fa-clock"></i> Consultations à Venir</h2>
+            
+            <div class="appointments-grid">
+                {% for appointment in upcoming_appointments %}
+                <div class="appointment-card upcoming">
+                    <div class="appointment-header">
+                        <div class="appointment-date">
+                            <span class="day">{{ appointment.appointment_date.strftime('%d') }}</span>
+                            <span class="month">{{ appointment.appointment_date.strftime('%b').upper() }}</span>
+                            <span class="year">{{ appointment.appointment_date.strftime('%Y') }}</span>
+                        </div>
+                        <div class="appointment-info">
+                            <h3>{{ appointment.reason }}</h3>
+                            <p><i class="fas fa-clock"></i> {{ appointment.appointment_time.strftime('%H:%M') }} (30 min)</p>
+                            <p><i class="fas fa-user-md"></i> Dr. {{ appointment.doctor.first_name }} {{ appointment.doctor.last_name }}</p>
+                            <p><i class="fas fa-hospital"></i> {{ appointment.doctor.doctor_profile.hospital }}</p>
+                        </div>
+                    </div>
+                    <div class="appointment-actions">
+                        <a href="{{ url_for('edit_appointment', appointment_id=appointment.id) }}" class="btn btn-outline btn-sm">
+                            <i class="fas fa-pencil-alt"></i> Modifier
+                        </a>
+                        <form method="POST" action="{{ url_for('delete_appointment', appointment_id=appointment.id) }}" style="display: inline;">
+                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette consultation ?')">
+                                <i class="fas fa-times"></i> Supprimmer
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-calendar-times"></i>
+                    <h3>Aucune consultation à venir</h3>
+                    <p>Prenez votre première consultation pour consulter un médecin spécialiste.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Rendez-vous passés -->
+        <div class="appointments-section">
+            <h2><i class="fas fa-history"></i> Consultations Passées</h2>
+            
+            <div class="appointments-grid">
+                {% for appointment in past_appointments %}
+                <div class="appointment-card past">
+                    <div class="appointment-header">
+                        <div class="appointment-date past">
+                            <span class="day">{{ appointment.appointment_date.strftime('%d') }}</span>
+                            <span class="month">{{ appointment.appointment_date.strftime('%b').upper() }}</span>
+                            <span class="year">{{ appointment.appointment_date.strftime('%Y') }}</span>
+                        </div>
+                        <div class="appointment-info">
+                            <h3>{{ appointment.reason }}</h3>
+                            <p><i class="fas fa-clock"></i> {{ appointment.appointment_time.strftime('%H:%M') }} (30 min)</p>
+                            <p><i class="fas fa-user-md"></i> Dr. {{ appointment.doctor.first_name }} {{ appointment.doctor.last_name }}</p>
+                            <p><i class="fas fa-hospital"></i> {{ appointment.doctor.doctor_profile.hospital }}</p>
+                            {% if appointment.notes %}
+                            <div class="appointment-notes">
+                                <p><strong>Notes:</strong> {{ appointment.notes }}</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="appointment-status completed">
+                        <i class="fas fa-check-circle"></i> Terminé
+                    </div>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-history"></i>
+                    <h3>Aucune consultation passée</h3>
+                    <p>Vos consultations terminées apparaîtront ici.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Nouveau Rendez-vous -->
+    <div id="newAppointmentModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="document.getElementById('newAppointmentModal').style.display='none'">&times;</span>
+            <h2><i class="fas fa-calendar-plus"></i> Nouvelle Consultation</h2>
+            
+            <form method="POST" action="{{ url_for('patient_schedule_appointment') }}">
+                <div class="form-group">
+                    <label for="doctor">Médecin</label>
+                    <select id="doctor" name="doctor_id" required>
+                        <option value="">Sélectionnez un médecin</option>
+                        {% for doctor in doctors %}
+                        <option value="{{ doctor.id }}">
+                            Dr. {{ doctor.first_name }} {{ doctor.last_name }} - {{ doctor.doctor_profile.specialization }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="appointment_date">Date de la consultation</label>
+                    <input type="date" id="appointment_date" name="appointment_date" required min="{{ today }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="appointment_time">Heure de la consultation</label>
+                    <select id="appointment_time" name="appointment_time" required>
+                        <option value="">Sélectionnez une heure</option>
+                        <option value="09:00">09:00</option>
+                        <option value="09:30">09:30</option>
+                        <option value="10:00">10:00</option>
+                        <option value="10:30">10:30</option>
+                        <option value="11:00">11:00</option>
+                        <option value="11:30">11:30</option>
+                        <option value="14:00">14:00</option>
+                        <option value="14:30">14:30</option>
+                        <option value="15:00">15:00</option>
+                        <option value="15:30">15:30</option>
+                        <option value="16:00">16:00</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="reason">Motif de la consultation</label>
+                    <textarea id="reason" name="reason" rows="4" placeholder="Décrivez brièvement le motif de votre consultation..." required></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-calendar-check"></i> Confirmer la consultation
+                    </button>
+                    <button type="button" class="btn btn-outline" onclick="document.getElementById('newAppointmentModal').style.display='none'">
+                        Annuler
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Empêcher les dates passées
+        document.getElementById('appointment_date').min = new Date().toISOString().split('T')[0];
+        
+        // Ouvrir modal si paramètre dans l'URL
+        if (window.location.search.includes('new=true')) {
+            document.getElementById('newAppointmentModal').style.display = 'block';
+        }
+    </script>
+</body>
+</html>

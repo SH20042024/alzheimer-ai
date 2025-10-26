@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rendez-vous - AlzheimerAI</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-brain"></i>
+                AlzheimerAI Pro
+            </div>
+            <ul class="nav-links">
+                <li><a href="{{ url_for('doctor_dashboard') }}">Tableau de Bord</a></li>
+                <li><a href="{{ url_for('doctor_patients') }}">Mes Patients</a></li>
+                <li><a href="{{ url_for('urgent_cases') }}">Cas Urgents</a></li>
+                <li><a href="{{ url_for('doctor_appointments') }}" class="active">Rendez-vous</a></li>
+                <li><a href="{{ url_for('logout') }}">Déconnexion</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="appointments-header">
+            <h1><i class="fas fa-calendar-alt"></i> Gestion des Rendez-vous</h1>
+            <button class="btn btn-primary">
+                <i class="fas fa-plus"></i> Nouveau Rendez-vous
+            </button>
+        </div>
+
+        <!-- Filtres -->
+        <div class="filters">
+            <select>
+                <option value="all">Tous les statuts</option>
+                <option value="scheduled">Planifiés</option>
+                <option value="completed">Terminés</option>
+                <option value="cancelled">Annulés</option>
+            </select>
+            <input type="date">
+            <button class="btn btn-outline">
+                <i class="fas fa-filter"></i> Filtrer
+            </button>
+        </div>
+
+        <!-- Liste des rendez-vous -->
+        <div class="appointments-list">
+            <h3><i class="fas fa-list"></i> Rendez-vous à Venir</h3>
+            
+            <div class="appointment-card urgent">
+                <div class="appointment-time">
+                    <span class="time">09:00</span>
+                    <span class="date">Aujourd'hui</span>
+                </div>
+                <div class="appointment-info">
+                    <h4>Marie Martin</h4>
+                    <p>Consultation de suivi - Résultats analyse récente</p>
+                    <div class="patient-contact">
+                        <span><i class="fas fa-phone"></i> +212 6 12 34 56 78</span>
+                        <span><i class="fas fa-envelope"></i> marie.martin@email.com</span>
+                    </div>
+                </div>
+                <div class="appointment-status">
+                    <span class="status urgent">URGENT</span>
+                </div>
+                <div class="appointment-actions">
+                    <button class="btn btn-sm btn-success">
+                        <i class="fas fa-check"></i> Terminer
+                    </button>
+                    <button class="btn btn-sm btn-warning">
+                        <i class="fas fa-pencil-alt"></i> Modifier
+                    </button>
+                </div>
+            </div>
+
+            <div class="appointment-card">
+                <div class="appointment-time">
+                    <span class="time">11:30</span>
+                    <span class="date">Aujourd'hui</span>
+                </div>
+                <div class="appointment-info">
+                    <h4>Jean Dupont</h4>
+                    <p>Première consultation - Évaluation cognitive complète</p>
+                    <div class="patient-contact">
+                        <span><i class="fas fa-phone"></i> +212 6 23 45 67 89</span>
+                        <span><i class="fas fa-envelope"></i> jean.dupont@email.com</span>
+                    </div>
+                </div>
+                <div class="appointment-status">
+                    <span class="status scheduled">Planifié</span>
+                </div>
+                <div class="appointment-actions">
+                    <button class="btn btn-sm btn-success">
+                        <i class="fas fa-check"></i> Terminer
+                    </button>
+                    <button class="btn btn-sm btn-warning">
+                        <i class="fas fa-pencil-alt"></i> Modifier
+                    </button>
+                </div>
+            </div>
+
+            <div class="appointment-card">
+                <div class="appointment-time">
+                    <span class="time">14:00</span>
+                    <span class="date">Demain</span>
+                </div>
+                <div class="appointment-info">
+                    <h4>Ahmed Alaoui</h4>
+                    <p>Consultation de routine - Suivi traitement</p>
+                    <div class="patient-contact">
+                        <span><i class="fas fa-phone"></i> +212 6 34 56 78 90</span>
+                        <span><i class="fas fa-envelope"></i> ahmed.alaoui@email.com</span>
+                    </div>
+                </div>
+                <div class="appointment-status">
+                    <span class="status scheduled">Planifié</span>
+                </div>
+                <div class="appointment-actions">
+                    <button class="btn btn-sm btn-success">
+                        <i class="fas fa-check"></i> Terminer
+                    </button>
+                    <button class="btn btn-sm btn-warning">
+                        <i class="fas fa-pencil-alt"></i> Modifier
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rendez-vous passés -->
+        <div class="appointments-list past">
+            <h3><i class="fas fa-history"></i> Rendez-vous Passés</h3>
+            
+            <div class="appointment-card completed">
+                <div class="appointment-time">
+                    <span class="time">10:00</span>
+                    <span class="date">Hier</span>
+                </div>
+                <div class="appointment-info">
+                    <h4>Fatima Zohra</h4>
+                    <p>Analyse des résultats IRM - Discussion traitement</p>
+                    <div class="appointment-notes">
+                        <p><strong>Notes:</strong> Patient stable, continuer surveillance mensuelle</p>
+                    </div>
+                </div>
+                <div class="appointment-status">
+                    <span class="status completed">Terminé</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

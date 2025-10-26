@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dossier Patient - AlzheimerAI</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-brain"></i>
+                AlzheimerAI Pro
+            </div>
+            <ul class="nav-links">
+                <li><a href="{{ url_for('doctor_dashboard') }}">Tableau de Bord</a></li>
+                <li><a href="{{ url_for('doctor_patients') }}">Mes Patients</a></li>
+                <li><a href="{{ url_for('urgent_cases') }}">Cas Urgents</a></li>
+                <li><a href="{{ url_for('logout') }}">Déconnexion</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="patient-header">
+            <h1><i class="fas fa-user"></i> {{ patient_user.first_name }} {{ patient_user.last_name }}</h1>
+            <div class="patient-actions">
+                <button class="btn btn-warning" onclick="openContactModal()">
+                    <i class="fas fa-phone"></i> Contacter
+                </button>
+                <button class="btn btn-primary" onclick="openAppointmentModal()">
+                    <i class="fas fa-calendar"></i> Rendez-vous
+                </button>
+            </div>
+        </div>
+
+        <div class="patient-grid">
+            <!-- Informations Personnelles -->
+            <div class="info-card">
+                <h3><i class="fas fa-info-circle"></i> Informations Personnelles</h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label>Email:</label>
+                        <span>{{ patient_user.email }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Téléphone:</label>
+                        <span>{{ patient_profile.phone or 'Non renseigné' }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Date de naissance:</label>
+                        <span>{{ patient_profile.date_of_birth }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Âge:</label>
+                        <span>{{ calculate_age(patient_profile.date_of_birth) }} ans</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Antécédents Médicaux -->
+            <div class="info-card">
+                <h3><i class="fas fa-file-medical"></i> Antécédents Médicaux</h3>
+                <p>{{ patient_profile.medical_history or 'Aucun antécédent renseigné' }}</p>
+            </div>
+
+            <!-- Historique des Analyses -->
+            <div class="info-card full-width">
+                <h3><i class="fas fa-chart-line"></i> Historique des Analyses</h3>
+                {% if analyses %}
+                <div class="analyses-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Risque</th>
+                                <th>Confiance</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for analysis in analyses %}
+                            <tr>
+                                <td>{{ analysis.analysis_date.strftime('%d/%m/%Y') }}</td>
+                                <td>{{ analysis.analysis_type }}</td>
+                                <td>
+                                    <span class="risk-badge {{ analysis.risk_level }}">
+                                        {{ analysis.risk_level }}
+                                    </span>
+                                </td>
+                                <td>{{ "%.1f"|format(analysis.risk_percentage) }}%</td>
+                                <td>
+                                    <a href="{{ url_for('doctor_analysis_detail', analysis_id=analysis.id) }}" class="btn btn-sm">
+                                        <i class="fas fa-eye"></i> Détails
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="no-data">Aucune analyse disponible</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Contact -->
+    <div id="contactModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h3>Contacter {{ patient_user.first_name }} {{ patient_user.last_name }}</h3>
+            <form action="{{ url_for('contact_patient', patient_id=patient_user.id) }}" method="POST">
+                <div class="form-group">
+                    <label>Message:</label>
+                    <textarea name="message" rows="5" placeholder="Votre message au patient..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-paper-plane"></i> Envoyer
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Rendez-vous -->
+    <div id="appointmentModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h3>Prendre Rendez-vous</h3>
+            <form>
+                <div class="form-group">
+                    <label>Date:</label>
+                    <input type="date" name="appointment_date" required>
+                </div>
+                <div class="form-group">
+                    <label>Heure:</label>
+                    <input type="time" name="appointment_time" required>
+                </div>
+                <div class="form-group">
+                    <label>Motif:</label>
+                    <textarea name="reason" rows="3" placeholder="Motif de la consultation"></textarea>
+                </div>
+                <button type="button" class="btn btn-primary" onclick="scheduleAppointment()">
+                    <i class="fas fa-calendar-check"></i> Planifier
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Modals
+        function openContactModal() {
+            document.getElementById('contactModal').style.display = 'block';
+        }
+
+        function openAppointmentModal() {
+            document.getElementById('appointmentModal').style.display = 'block';
+        }
+
+        function closeModals() {
+            document.getElementById('contactModal').style.display = 'none';
+            document.getElementById('appointmentModal').style.display = 'none';
+        }
+
+        function scheduleAppointment() {
+            alert('Fonctionnalité rendez-vous à implémenter');
+            closeModals();
+        }
+
+        // Fermer les modals
+        document.querySelectorAll('.close').forEach(closeBtn => {
+            closeBtn.onclick = closeModals;
+        });
+
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                closeModals();
+            }
+        };
+    </script>
+</body>
+</html>

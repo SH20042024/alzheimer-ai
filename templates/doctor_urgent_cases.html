@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cas Urgents - AlzheimerAI</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-brain"></i>
+                AlzheimerAI Pro
+            </div>
+            <ul class="nav-links">
+                <li><a href="{{ url_for('doctor_dashboard') }}">Tableau de Bord</a></li>
+                <li><a href="{{ url_for('doctor_patients') }}">Mes Patients</a></li>
+                <li><a href="{{ url_for('urgent_cases') }}" class="active">Cas Urgents</a></li>
+                <li><a href="{{ url_for('logout') }}">Déconnexion</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1><i class="fas fa-exclamation-triangle"></i> Cas Nécessitant une Attention</h1>
+        
+        {% if urgent_cases %}
+            <div class="urgent-cases-grid">
+                {% for case in urgent_cases %}
+                <div class="urgent-case {{ 'critical' if case.analysis.risk_level == 'ModerateDemented' else 'warning' }}">
+                    <div class="case-header">
+                        <div class="patient-info">
+                            <h3>{{ case.patient.first_name }} {{ case.patient.last_name }}</h3>
+                            <p class="patient-contact">
+                                {{ case.patient.email }} | 
+                                {{ case.profile.phone or 'Téléphone non renseigné' }}
+                            </p>
+                        </div>
+                        <div class="urgency-level">
+                            {% if case.analysis.risk_level == 'ModerateDemented' %}
+                            <span class="badge critical-badge">
+                                <i class="fas fa-exclamation-circle"></i> URGENT
+                            </span>
+                            {% else %}
+                            <span class="badge warning-badge">
+                                <i class="fas fa-exclamation-triangle"></i> ATTENTION
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="case-details">
+                        <div class="detail-item">
+                            <label>Niveau de risque:</label>
+                            <span class="risk-level {{ case.analysis.risk_level }}">
+                                {{ case.analysis.risk_level }}
+                            </span>
+                        </div>
+                        <div class="detail-item">
+                            <label>Confiance IA:</label>
+                            <span>{{ "%.1f"|format(case.analysis.risk_percentage) }}%</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>Date analyse:</label>
+                            <span>{{ case.analysis.analysis_date.strftime('%d/%m/%Y à %H:%M') }}</span>
+                        </div>
+                    </div>
+
+                    <div class="case-actions">
+                        <a href="{{ url_for('doctor_analysis_detail', analysis_id=case.analysis.id) }}" class="btn btn-sm">
+                            <i class="fas fa-chart-line"></i> Voir l'analyse
+                        </a>
+                        <a href="{{ url_for('doctor_patient_detail', patient_id=case.patient.id) }}" class="btn btn-sm">
+                            <i class="fas fa-user"></i> Dossier patient
+                        </a>
+                        <button class="btn btn-sm btn-warning" onclick="openUrgentContactModal({{ case.patient.id }}, '{{ case.patient.first_name }}')">
+                            <i class="fas fa-phone"></i> Contacter d'urgence
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="no-urgent-cases">
+                <i class="fas fa-check-circle"></i>
+                <h2>Aucun cas urgent</h2>
+                <p>Tous les patients sont stables pour le moment</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Modal Contact Urgent -->
+    <div id="urgentContactModal" class="modal">
+        <div class="modal-content urgent-modal">
+            <span class="close">&times;</span>
+            <h3><i class="fas fa-phone"></i> Contact Urgent</h3>
+            <p>Patient: <strong id="urgentPatientName"></strong></p>
+            <form id="urgentContactForm" method="POST">
+                <div class="form-group">
+                    <label>Message urgent:</label>
+                    <textarea name="message" rows="4" placeholder="Message urgent pour le patient..." required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Type d'urgence:</label>
+                    <select name="urgency_type" required>
+                        <option value="consultation_immediate">Consultation immédiate nécessaire</option>
+                        <option value="examen_complementaire">Examen complémentaire urgent</option>
+                        <option value="traitement_urgence">Modification traitement urgent</option>
+                        <option value="hospitalisation">Hospitalisation recommandée</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-warning">
+                    <i class="fas fa-paper-plane"></i> Envoyer l'alerte
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Modal contact urgent
+        function openUrgentContactModal(patientId, patientName) {
+            document.getElementById('urgentPatientName').textContent = patientName;
+            document.getElementById('urgentContactModal').style.display = 'block';
+            document.getElementById('urgentContactForm').action = `/doctor/contact_patient/${patientId}`;
+        }
+
+        function closeModal() {
+            document.getElementById('urgentContactModal').style.display = 'none';
+        }
+
+        document.querySelector('.close').onclick = closeModal;
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                closeModal();
+            }
+        };
+    </script>
+</body>
+</html>

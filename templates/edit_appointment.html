@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modifier Consultation</title>
+</head>
+<body>
+    <h1>Modifier la Consultation</h1>
+    
+    <form method="POST" action="/patient/update_appointment/{{ appointment.id }}">
+        <div>
+            <label>Médecin:</label>
+            <select name="doctor_id" required>
+                <option value="">Choisir un médecin</option>
+                {% for doctor in doctors %}
+                <option value="{{ doctor.id }}" {% if doctor.id == appointment.doctor_id %}selected{% endif %}>
+                    Dr. {{ doctor.first_name }} {{ doctor.last_name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label>Date:</label>
+            <input type="date" name="appointment_date" value="{{ appointment.appointment_date }}" required>
+        </div>
+
+        <div>
+            <label>Heure:</label>
+            <input type="time" name="appointment_time" value="{{ appointment.appointment_time.strftime('%H:%M') }}" required>
+        </div>
+
+        <div>
+            <label>Motif:</label>
+            <textarea name="reason" required>{{ appointment.reason }}</textarea>
+        </div>
+
+        <button type="submit">Sauvegarder</button>
+        <a href="/patient/appointments">Annuler</a>
+    </form>
+</body>
+</html>

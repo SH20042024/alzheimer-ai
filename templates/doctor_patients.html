@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mes Patients - AlzheimerAI</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-brain"></i>
+                AlzheimerAI Pro
+            </div>
+            <ul class="nav-links">
+                <li><a href="{{ url_for('doctor_dashboard') }}">Tableau de Bord</a></li>
+                <li><a href="{{ url_for('doctor_patients') }}" class="active">Mes Patients</a></li>
+                <li><a href="{{ url_for('urgent_cases') }}">Cas Urgents</a></li>
+                <li><a href="{{ url_for('logout') }}">Déconnexion</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1><i class="fas fa-users"></i> Mes Patients</h1>
+        
+        {% if patients %}
+            <div class="patients-grid">
+                {% for patient_data in patients %}
+                <div class="patient-card">
+                    <div class="patient-header">
+                        <h3>{{ patient_data.user.first_name }} {{ patient_data.user.last_name }}</h3>
+                        <div class="patient-actions">
+                            <a href="{{ url_for('doctor_patient_detail', patient_id=patient_data.user.id) }}" class="btn btn-sm">
+                                <i class="fas fa-eye"></i> Détails
+                            </a>
+                            <button class="btn btn-sm btn-warning" onclick="openContactModal({{ patient_data.user.id }}, '{{ patient_data.user.first_name }}')">
+                                <i class="fas fa-phone"></i> Contacter
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="patient-info">
+                        <p><strong>Email:</strong> {{ patient_data.user.email }}</p>
+                        <p><strong>Téléphone:</strong> {{ patient_data.profile.phone or 'Non renseigné' }}</p>
+                        <p><strong>Date de naissance:</strong> {{ patient_data.profile.date_of_birth }}</p>
+                        <p><strong>Analyses:</strong> {{ patient_data.analysis_count }}</p>
+                        
+                        {% if patient_data.last_analysis %}
+                        <p><strong>Dernière analyse:</strong> 
+                            <span class="risk-badge {{ patient_data.last_analysis.risk_level }}">
+                                {{ patient_data.last_analysis.risk_level }} 
+                                ({{ "%.1f"|format(patient_data.last_analysis.risk_percentage) }}%)
+                            </span>
+                        </p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="no-data">
+                <i class="fas fa-user-slash"></i>
+                <h3>Aucun patient enregistré</h3>
+                <p>Les patients apparaîtront ici après leur inscription.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Modal Contact -->
+    <div id="contactModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h3>Contacter <span id="patientName"></span></h3>
+            <form id="contactForm" method="POST">
+                <div class="form-group">
+                    <label>Message:</label>
+                    <textarea name="message" rows="5" placeholder="Votre message au patient..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-paper-plane"></i> Envoyer
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>AlzheimerAI Pro</h3>
+                <p>Plateforme médicale pour professionnels de santé</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2023 AlzheimerAI Pro. Réservé aux médecins.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Modal de contact
+        const modal = document.getElementById('contactModal');
+        const closeBtn = document.querySelector('.close');
+        const contactForm = document.getElementById('contactForm');
+        let currentPatientId = null;
+
+        function openContactModal(patientId, patientName) {
+            currentPatientId = patientId;
+            document.getElementById('patientName').textContent = patientName;
+            modal.style.display = 'block';
+        }
+
+        closeBtn.onclick = function() {
+            modal.style.display = 'none';
+        }
+
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        contactForm.onsubmit = function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            
+            fetch(`/doctor/contact_patient/${currentPatientId}`, {
+                method: 'POST',
+                body: formData
+            }).then(response => {
+                if (response.ok) {
+                    modal.style.display = 'none';
+                    location.reload();
+                }
+            });
+        };
+    </script>
+</body>
+</html>
